@@ -61,3 +61,7 @@ The app requests these permissions:
 ### How do I prevent strangers from starting sharing sessions on my server?
 
 Set a password in the configuration file. An explanation of how is provided in the config file itself.
+
+### Can I hide the fact that Hauk is installed on my server?
+
+You can configure a reverse proxy to deny access to the root URL of Hauk if a query string is missing, so your site returns e.g. HTTP 403 or 404 if the base URL of Hauk is visited. For instructions on how to do this, and a sample configuration for nginx, see [this comment](https://github.com/bilde2910/Hauk/issues/31#issuecomment-531394782).
