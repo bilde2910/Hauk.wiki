@@ -65,3 +65,23 @@ Set a password in the configuration file. An explanation of how is provided in t
 ### Can I hide the fact that Hauk is installed on my server?
 
 You can configure a reverse proxy to deny access to the root URL of Hauk if a query string is missing, so your site returns e.g. HTTP 403 or 404 if the base URL of Hauk is visited. For instructions on how to do this, and a sample configuration for nginx, see [this comment](https://github.com/bilde2910/Hauk/issues/31#issuecomment-531394782).
+
+### Can I use a self-signed CA/certificate?
+
+Yes, but this is very strongly discouraged. Self-signed CAs nullifies the security benefit of HTTPS unless *all* users of your instance (including viewers) have the root CAs marked as trusted by their devices. Trusting a custom root CA makes *all encrypted communications* from these devices vulnerable to man-in-the-middle attacks by whoever owns said CA. If the CA private key is not adequately protected, and a malicious party obtains that private key, they can use it to completely undermine the security of all devices where that CA is installed.
+
+### What can I use instead of a self-signed CA/certificate?
+
+Use [Let's Encrypt](https://certbot.eff.org/)'s automatic certificate provisioning for your domain instead.
+
+### What if I use dynamic DNS?
+
+You can still use Let's Encrypt to get a certificate for that dynamic DNS name through [webroot verification](https://certbot.eff.org/docs/using.html#webroot).
+
+### What if I can't afford a domain name?
+
+You can get yourself a free (sub)domain via e.g. [freeDNS](http://freedns.afraid.org/) and get a certificate for that through Let's Encrypt.
+
+### What if I need a root CA because of X other reason?
+
+You can use your own root CA if you wish, but the risk of doing so is entirely on you. Be aware of how usage of such a CA affects your (and others!) security before you do this. The only cases in which you *need* to use a custom CA is if you absolutely need to connect directly to your server via IP address, or if you run your own sslstrip MITM on your network.
