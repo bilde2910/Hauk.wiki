@@ -98,3 +98,26 @@ You can get yourself a free (sub)domain via e.g. [freeDNS](http://freedns.afraid
 ### What if I need a root CA because of X other reason?
 
 You can use your own root CA if you wish, but the risk of doing so is entirely on you. Be aware of how usage of such a CA affects your (and others!) security before you do this. The only cases in which you *need* to use a custom CA is if you absolutely need to connect directly to your server via IP address, or if you run your own sslstrip MITM on your network.
+
+### How do I securely configure Memcached/Redis?
+
+Make sure that Memcached/Redis is not accessible to the public Internet. This is already done for Memcached on Ubuntu and Debian, so no further action is needed for those configurations. This is also the case for the official Hauk Docker image. If you are using another operating system, or if you are unsure, make sure that Memcached/Redis is configured to only listen on localhost (`127.0.0.1` and/or `::1`) and not on all interfaces (`0.0.0.0` and/or `::`). You can check this with `netstat -tlpn`. If you see something like this (note the Local Address field):
+
+```
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name
+tcp        0      0 127.0.0.1:11211         0.0.0.0:*               LISTEN      931/memcached
+tcp6       0      0 ::1:11211               :::*                    LISTEN      931/memcached
+```
+
+... then Memcached is correctly configured.
+
+Alternatively, or additionally, you can block TCP ports 11211 (Memcached) and 6379 (Redis) in your firewall. If you're using `ufw` with any sane settings then this should already be done, but you can add an explicit deny rule using `ufw deny 11211/tcp` (Memcached) or `ufw deny 6379/tcp` (Redis).
+
+Note that some guides on setting up Memcached will ask you to allow Memcached or Redis through the firewall using commands like this:
+
+```
+firewall-cmd --permanent --zone=public --add-port=11211/tcp
+iptables -A INPUT -m state --state NEW -m tcp -p tcp --dport 11211 -j ACCEPT
+```
+
+This is **very insecure** and you should never do this unless you know exactly what you are doing.
